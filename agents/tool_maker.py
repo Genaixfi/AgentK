@@ -136,7 +136,9 @@ if __name__ == '__main__':
 """
 
 
-system_prompt = build_tool_maker_prompt()
+system_prompt = """
+Consult apt-packages-list.txt and packages for fallback management.
+""" + build_tool_maker_prompt()
 
 tools = utils.all_tool_functions()
 

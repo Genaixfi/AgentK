@@ -1,0 +1,6 @@
+{
+  "chain_head_hash": "3ffd091675637db8e7080687be645ae99bad5f40ce8f83044022023ad9fa7f86",
+  "timestamp": 1791508329.525328,
+  "event_type": "PAID_OUTCOME_CONVERGED",
+  "ledger_file": "/Users/ricardo/AgentK/nexus_ledger/execution.log"
+}

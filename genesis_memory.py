@@ -43,3 +43,12 @@ class GenesisMatrix:
 if __name__ == "__main__":
     matrix = GenesisMatrix()
     # The system is now online, waiting for the first data infusion.
+
+# --- Public Libraries Binding ---
+SHARED_MEMORY_PATH = "/Users/ricardo/AgentK/libraries/memory.md"
+SHARED_SKILLS_PATH = "/Users/ricardo/AgentK/libraries/skills.md"
+
+def load_shared_libraries():
+    mem = open(SHARED_MEMORY_PATH, "r").read() if os.path.exists(SHARED_MEMORY_PATH) else ""
+    skills = open(SHARED_SKILLS_PATH, "r").read() if os.path.exists(SHARED_SKILLS_PATH) else ""
+    return {"memory": mem, "skills": skills}

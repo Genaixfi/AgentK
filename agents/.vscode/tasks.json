@@ -1,0 +1,57 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "AgentK: Run E2E Tests (all tiers)",
+      "type": "shell",
+      "command": "python3",
+      "args": ["../tests/e2e/run_e2e_tests.py", "--tier", "all"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PYTHONPATH": "${workspaceFolder}/.."
+        }
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "AgentK: Run Pytest E2E",
+      "type": "shell",
+      "command": "pytest",
+      "args": ["-v", "../tests/e2e/"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PYTHONPATH": "${workspaceFolder}/.."
+        }
+      },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "AgentK: Syntax Check Agents",
+      "type": "shell",
+      "command": "python3",
+      "args": [
+        "-m",
+        "py_compile",
+        "agent_smith.py",
+        "hermes.py",
+        "sdk_bridge.py",
+        "software_engineer.py",
+        "sovereign_gate.py",
+        "tool_maker.py",
+        "web_researcher.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

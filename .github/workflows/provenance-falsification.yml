@@ -1,0 +1,65 @@
+name: Provenance Falsification & VS Code Config CI
+
+on:
+  push:
+    branches: [master, main, "chore/vscode-provenance-harness"]
+    paths:
+      - "agents/.vscode/**"
+      - "agents/provenance/**"
+      - ".github/workflows/provenance-falsification.yml"
+  pull_request:
+    branches: [master, main]
+    paths:
+      - "agents/.vscode/**"
+      - "agents/provenance/**"
+      - ".github/workflows/provenance-falsification.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-provenance-harness:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install verifier dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install cryptography jsonschema pytest
+
+      - name: Validate .vscode JSON configs and receipt schema
+        run: |
+          python -c "
+          import json, pathlib
+          from jsonschema import Draft202012Validator
+          for p in sorted(pathlib.Path('agents/.vscode').glob('*.json')):
+              json.loads(p.read_text(encoding='utf-8'))
+              print('JSON OK:', p)
+          schema = json.loads(pathlib.Path('agents/provenance/provenance_receipt.schema.json').read_text(encoding='utf-8'))
+          Draft202012Validator.check_schema(schema)
+          print('SCHEMA OK: agents/provenance/provenance_receipt.schema.json')
+          "
+
+      - name: Syntax check verifier and agent modules
+        run: |
+          python -m py_compile \
+            agents/agent_smith.py \
+            agents/hermes.py \
+            agents/sdk_bridge.py \
+            agents/software_engineer.py \
+            agents/sovereign_gate.py \
+            agents/tool_maker.py \
+            agents/web_researcher.py \
+            agents/provenance/provenance_verifier.py
+
+      - name: Run constructive falsification test matrix
+        run: |
+          python -m pytest -v agents/provenance/test_provenance_falsification.py

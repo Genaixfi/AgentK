@@ -1,0 +1,34 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Provenance: Debug Live Read-Only Audit",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/provenance/provenance_verifier.py",
+      "args": ["--live"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Provenance: Debug Falsification Matrix",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-v", "provenance/test_provenance_falsification.py"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Python: Current File",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/.."
+      },
+      "console": "integratedTerminal"
+    }
+  ]
+}

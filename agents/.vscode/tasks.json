@@ -1,5 +1,42 @@
 {
   "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "claimPath",
+      "type": "promptString",
+      "description": "Path to candidate claim JSON file",
+      "default": "${workspaceFolder}/provenance/claim.json"
+    },
+    {
+      "id": "payloadPath",
+      "type": "promptString",
+      "description": "Path to canonical payload bytes file",
+      "default": "${workspaceFolder}/provenance/payload.bin"
+    },
+    {
+      "id": "walTipHash",
+      "type": "promptString",
+      "description": "Expected 64-char lowercase hex WAL tip hash"
+    },
+    {
+      "id": "pinnedPubkeyPath",
+      "type": "promptString",
+      "description": "Path to pinned Ed25519 public key PEM",
+      "default": "${workspaceFolder}/provenance/pinned_ed25519_pub.pem"
+    },
+    {
+      "id": "receiptPath",
+      "type": "promptString",
+      "description": "Path to provenance receipt JSON file to validate",
+      "default": "${workspaceFolder}/provenance/receipt.json"
+    },
+    {
+      "id": "appendReceiptPath",
+      "type": "promptString",
+      "description": "Append-only JSONL ledger path (written ONLY when status=1)",
+      "default": "${workspaceFolder}/provenance/receipts.jsonl"
+    }
+  ],
   "tasks": [
     {
       "label": "AgentK: Run E2E Tests (all tiers)",
@@ -15,6 +52,10 @@
       "group": {
         "kind": "test",
         "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
       },
       "problemMatcher": []
     },
@@ -45,12 +86,93 @@
         "software_engineer.py",
         "sovereign_gate.py",
         "tool_maker.py",
-        "web_researcher.py"
+        "web_researcher.py",
+        "provenance/provenance_verifier.py"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
       },
       "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Provenance: Run Falsification Matrix",
+      "type": "shell",
+      "command": "pytest",
+      "args": ["-v", "provenance/test_provenance_falsification.py"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Provenance: Run Live Read-Only Audit",
+      "type": "shell",
+      "command": "python3",
+      "args": ["provenance/provenance_verifier.py", "--live"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Provenance: Verify Signed Claim (Mint status=1 Gate)",
+      "type": "shell",
+      "command": "python3",
+      "args": [
+        "provenance/provenance_verifier.py",
+        "--claim",
+        "${input:claimPath}",
+        "--payload",
+        "${input:payloadPath}",
+        "--wal-tip",
+        "${input:walTipHash}",
+        "--pinned-pubkey",
+        "${input:pinnedPubkeyPath}",
+        "--append-receipt",
+        "${input:appendReceiptPath}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Provenance: Validate Receipt Schema",
+      "type": "shell",
+      "command": "python3",
+      "args": [
+        "-c",
+        "import json, sys; from jsonschema import Draft202012Validator; schema=json.load(open('provenance/provenance_receipt.schema.json')); data=json.load(open(sys.argv[1])); Draft202012Validator(schema).validate(data); print('VALID RECEIPT:', data['state'], 'status=', data['status'])",
+        "${input:receiptPath}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "AgentK: Full Verification Gate",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "AgentK: Syntax Check Agents",
+        "Provenance: Run Falsification Matrix",
+        "AgentK: Run E2E Tests (all tiers)"
+      ],
+      "group": "test",
       "problemMatcher": []
     }
   ]
